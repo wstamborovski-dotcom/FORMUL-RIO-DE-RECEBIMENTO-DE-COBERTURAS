@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMG - Próximo Fim de Semana</title>
+    <title>HMG - Protocolo Coberturas</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -13,12 +13,11 @@
         h2 { text-align: center; color: var(--hmg-blue); margin-bottom: 10px; }
         .sub { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
         label { font-weight: bold; display: block; margin-bottom: 10px; font-size: 15px; color: #333; }
-        .grid-setores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px; }
-        .item-setor { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #ddd; padding: 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .grid-setores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 25px; }
+        .item-setor { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 13px; }
         .item-setor:hover { border-color: var(--hmg-blue); background: #f0f7ff; }
-        button { background: var(--hmg-blue); color: white; border: none; padding: 18px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
-        button:hover { background: #003366; transform: translateY(-2px); }
-        .footer-info { margin-top: 15px; font-size: 12px; color: #888; text-align: center; }
+        button { background: var(--hmg-blue); color: white; border: none; padding: 18px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background: #003366; }
     </style>
 </head>
 <body>
@@ -27,11 +26,10 @@
     <h2>Gestão de Coberturas</h2>
     <div class="sub">Hospital Municipal do Guarapiranga</div>
     
-    <label>Selecione os Setores para este Fim de Semana:</label>
+    <label>Selecione os Setores (Até 8 por página):</label>
     <div class="grid-setores" id="listaSetores"></div>
 
-    <button onclick="gerarPDF()">Gerar Protocolo Próximo FDS</button>
-    <div class="footer-info">O sistema calculará automaticamente o próximo Sábado e Domingo.</div>
+    <button onclick="gerarPDF()">Gerar Protocolo Reforçado</button>
 </div>
 
 <script>
@@ -56,75 +54,76 @@
         const setoresSelecionados = Array.from(document.querySelectorAll('input[name="setor"]:checked')).map(cb => cb.value);
         if (setoresSelecionados.length === 0) return alert("Selecione pelo menos um setor!");
 
-        // --- LÓGICA PARA O PRÓXIMO FIM DE SEMANA ---
         let hoje = new Date();
         let proximoSabado = new Date();
-        // Se hoje for sábado (6), ele mantém hoje. Se não, busca o próximo.
         proximoSabado.setDate(hoje.getDate() + (6 - hoje.getDay()));
-        
         let proximoDomingo = new Date(proximoSabado);
         proximoDomingo.setDate(proximoSabado.getDate() + 1);
 
         const dataSab = proximoSabado.toLocaleDateString('pt-BR');
         const dataDom = proximoDomingo.toLocaleDateString('pt-BR');
 
-        const imgPath = 'Logo sem Fundo.png';
-
-        // --- INSERÇÃO DO LOGO ---
         try {
-            doc.addImage(imgPath, 'PNG', 15, 10, 180, 25); 
-        } catch (e) {
-            console.error("Logo não encontrado na pasta.");
-        }
+            doc.addImage('Logo sem Fundo.png', 'PNG', 15, 8, 180, 22); 
+        } catch (e) { console.error("Logo não encontrado."); }
 
-        // --- CABEÇALHO ---
+        // Cabeçalho com fonte mais forte (Bold)
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(14);
-        doc.text("PROTOCOLO DE ENTREGA DE COBERTURAS", 105, 45, { align: "center" });
-        
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Hospital Municipal do Guarapiranga`, 105, 51, { align: "center" });
-        
-        doc.line(15, 55, 195, 55);
+        doc.setFontSize(14); 
+        doc.text("PROTOCOLO DE ENTREGA DE COBERTURAS", 105, 38, { align: "center" });
+        doc.setFontSize(11);
+        doc.text("Hospital Municipal do Guarapiranga", 105, 43, { align: "center" });
+        doc.setLineWidth(0.5); // Linha mais grossa
+        doc.line(15, 46, 195, 46);
 
-        // --- TABELA ---
-        // Aqui criamos o texto com quebra de linha para a coluna de data
-        const textoData = `Sábado: ${dataSab}\nDomingo: ${dataDom}`;
-
-        const rows = setoresSelecionados.map(s => [
-            s, 
-            textoData, 
-            "", 
-            ""
-        ]);
+        const rows = [];
+        setoresSelecionados.forEach(s => {
+            rows.push([
+                { content: s, styles: { fontStyle: 'bold', fontSize: 10 } },
+                `Sábado: ${dataSab} - Recebido [  ]\nDomingo: ${dataDom} - Recebido [  ]`,
+                "", 
+                ""  
+            ]);
+            rows.push([
+                { content: "OBS: __________________________________________________________________________________________", 
+                  colSpan: 4, 
+                  styles: { halign: 'left', textColor: [0, 0, 0], fontStyle: 'bold', fontSize: 9, cellPadding: 2 } }
+            ]);
+        });
 
         doc.autoTable({
-            startY: 60,
-            head: [['Setor', 'Datas de Referência', 'Responsável', 'Assinatura e Carimbo']],
+            startY: 50,
+            head: [['Setor', 'Datas de Referência / Recebido', 'Responsável', 'Assinatura e Carimbo']],
             body: rows,
             theme: 'grid',
-            headStyles: { fillColor: [40, 40, 40], halign: 'center', fontSize: 10 },
+            headStyles: { 
+                fillColor: [240, 240, 240], 
+                textColor: [0, 0, 0], 
+                halign: 'center', 
+                lineWidth: 0.2, 
+                fontSize: 10,
+                fontStyle: 'bold' 
+            },
             styles: { 
                 fontSize: 9, 
-                cellPadding: 5, 
-                minCellHeight: 22, // Aumentado para caber as duas linhas de data
-                halign: 'center', 
-                valign: 'middle' 
+                textColor: [0, 0, 0], // Preto puro para as letras ficarem fortes
+                cellPadding: 3, 
+                valign: 'middle', 
+                lineWidth: 0.2,
+                minCellHeight: 12 
             },
             columnStyles: {
-                0: { cellWidth: 35, fontStyle: 'bold' },
-                1: { cellWidth: 45 },
-                2: { cellWidth: 40 },
-                3: { cellWidth: 65 }
+                0: { cellWidth: 35 },
+                1: { cellWidth: 65 },
+                2: { cellWidth: 35 },
+                3: { cellWidth: 45 }
             }
         });
 
-        // Rodapé
-        doc.setFontSize(8);
-        doc.setTextColor(150);
         const emissao = new Date().toLocaleString('pt-BR');
-        doc.text(`Gerado em: ${emissao} | HMG Controle de Insumos`, 105, 285, { align: "center" });
+        doc.setFontSize(8);
+        doc.setTextColor(150); // Mantive o rodapé um pouco mais suave para não distrair do conteúdo principal
+        doc.text(`Gerado em: ${emissao} | HMG Controle de Insumos`, 105, 290, { align: "center" });
 
         doc.save(`Protocolo_HMG_${dataSab.replace(/\//g, '-')}.pdf`);
     }
