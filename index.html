@@ -3,129 +3,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMG - Protocolo Coberturas</title>
+    <title>HMG - Gestão Integrada</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <style>
-        :root { --hmg-blue: #004a99; --bg: #f4f7f6; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); padding: 20px; display: flex; justify-content: center; }
-        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 550px; }
-        h2 { text-align: center; color: var(--hmg-blue); margin-bottom: 10px; }
-        .sub { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
-        label { font-weight: bold; display: block; margin-bottom: 10px; font-size: 15px; color: #333; }
-        .grid-setores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 25px; }
-        .item-setor { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 13px; }
-        .item-setor:hover { border-color: var(--hmg-blue); background: #f0f7ff; }
-        button { background: var(--hmg-blue); color: white; border: none; padding: 18px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
-        button:hover { background: #003366; }
+        :root { 
+            --hmg-blue: #004a99; 
+            --bg-body: #f0f2f5;
+            --card-border: #dcdfe3;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background-color: var(--bg-body); 
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Estilo das Abas */
+        .tab-container {
+            width: 100%;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            border-bottom: 2px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 1001;
+        }
+
+        .tab-button {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            transition: 0.3s;
+        }
+
+        .tab-button.active {
+            color: var(--hmg-blue);
+            border-bottom: 4px solid var(--hmg-blue);
+        }
+
+        .content-section {
+            display: none;
+            width: 90%;
+            max-width: 1100px;
+            margin: 20px 0 100px 0;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* CSS ORIGINAL - PROTOCOLO */
+        .container-protocolo { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 550px; margin: 0 auto; }
+        .grid-setores-proto { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 25px; }
+        .item-setor-proto { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 13px; }
+        .btn-protocolo { background: var(--hmg-blue); color: white; border: none; padding: 18px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+
+        /* CSS ORIGINAL - ETIQUETAS */
+        header { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; margin-bottom: 30px; border-top: 6px solid var(--hmg-blue); }
+        .setores-grid-etiq { display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 20px; }
+        .setor-card-etiq { background: white; border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-sizing: border-box; }
+        .materiais-grid-etiq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .mat-item-etiq { display: flex; flex-direction: column; gap: 6px; }
+        .mat-item-etiq label { font-size: 12px; font-weight: 700; color: #555; }
+        .mat-item-etiq input { border: 1px solid #ced4da; border-radius: 8px; padding: 10px; font-size: 15px; width: 100%; box-sizing: border-box; }
+        .footer-actions { position: fixed; bottom: 0; width: 100%; background: rgba(255, 255, 255, 0.95); padding: 20px 0; display: flex; justify-content: center; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); z-index: 1000; backdrop-filter: blur(5px); }
+        .btn-etiqueta { background: var(--hmg-blue); color: white; border: none; padding: 18px 60px; border-radius: 50px; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.3s ease; text-transform: uppercase; }
+
+        @media (max-width: 600px) {
+            .setores-grid-etiq { grid-template-columns: 1fr; }
+            .materiais-grid-etiq { grid-template-columns: repeat(2, 1fr); }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Gestão de Coberturas</h2>
-    <div class="sub">Hospital Municipal do Guarapiranga</div>
-    
-    <label>Selecione os Setores (Até 8 por página):</label>
-    <div class="grid-setores" id="listaSetores"></div>
-
-    <button onclick="gerarPDF()">Gerar Protocolo Reforçado</button>
+<div class="tab-container">
+    <button class="tab-button active" onclick="openTab('protocolo')">Gerar Protocolo</button>
+    <button class="tab-button" onclick="openTab('etiquetas')">Gerar Etiquetas</button>
 </div>
 
-<script>
-    const setoresDisponiveis = [
-        "Beija-Flor", "Colibri", "Bem te Vi", "Sabiá", "Sanhaçu", 
-        "Canarinho", "João de Barro", "Canário", "Arara", "Andorinha"
-    ];
+<section id="protocolo" class="content-section active">
+    <div class="container-protocolo">
+        <h2 style="text-align:center; color:var(--hmg-blue);">Gestão de Coberturas</h2>
+        <div style="text-align:center; color:#666; margin-bottom:25px; font-size:14px;">Hospital Municipal do Guarapiranga</div>
+        <label style="font-weight:bold; display:block; margin-bottom:10px;">Selecione os Setores (Até 8 por página):</label>
+        <div class="grid-setores-proto" id="listaSetoresProtocolo"></div>
+        <button class="btn-protocolo" onclick="gerarPDF_Protocolo()">Gerar Protocolo Reforçado</button>
+    </div>
+</section>
 
-    const container = document.getElementById('listaSetores');
+<section id="etiquetas" class="content-section">
+    <header>
+        <h2 style="color: var(--hmg-blue); margin: 0; text-transform: uppercase;">HMG - Sistema de Etiquetas</h2>
+        <p style="color: #666; margin-top: 8px; font-size: 14px;">Preencha as quantidades e selecione os setores para Sábado e Domingo</p>
+    </header>
+    <div class="setores-grid-etiq" id="listaSetoresEtiquetas"></div>
+    <div class="footer-actions">
+        <button class="btn-etiqueta" onclick="gerarPDF_Etiquetas()">Gerar PDF (Sábado & Domingo)</button>
+    </div>
+</section>
+
+<script>
+    // Configuração Comum
+    const setoresDisponiveis = ["Beija-Flor", "Colibri", "Bem te Vi", "Sabiá", "Sanhaçu", "Canarinho", "João de Barro", "Canário", "Arara", "Andorinha"];
+    const materiaisDisponiveis = ["Alginato", "Rayon", "Carvão", "Prata", "Filme", "Hidrogel"];
+
+    // Alternar Abas
+    function openTab(tabName) {
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Inicializar Protocolo
+    const containerProto = document.getElementById('listaSetoresProtocolo');
     setoresDisponiveis.forEach(s => {
-        container.innerHTML += `
-            <label class="item-setor">
-                <input type="checkbox" name="setor" value="${s}"> ${s}
-            </label>
-        `;
+        containerProto.innerHTML += `<label class="item-setor-proto"><input type="checkbox" name="setor_proto" value="${s}"> ${s}</label>`;
     });
 
-    async function gerarPDF() {
+    // Inicializar Etiquetas
+    const containerEtiq = document.getElementById('listaSetoresEtiquetas');
+    setoresDisponiveis.forEach(setor => {
+        containerEtiq.innerHTML += `
+            <div class="setor-card-etiq">
+                <div class="card-header" style="display:flex; align-items:center; gap:12px; margin-bottom:18px; border-bottom:1px solid #f0f0f0; padding-bottom:10px;">
+                    <input type="checkbox" class="setor-check-etiq" data-setor="${setor}" style="width:20px; height:20px;">
+                    <span style="font-weight:bold; font-size:17px;">${setor}</span>
+                </div>
+                <div class="materiais-grid-etiq">
+                    ${materiaisDisponiveis.map(m => `
+                        <div class="mat-item-etiq">
+                            <label>${m}</label>
+                            <input type="number" class="qtd-in-etiq" data-setor="${setor}" data-mat="${m}" min="0" placeholder="0">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+    });
+
+    // LOGICA PROTOCOLO
+    async function gerarPDF_Protocolo() {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        
-        const setoresSelecionados = Array.from(document.querySelectorAll('input[name="setor"]:checked')).map(cb => cb.value);
+        const setoresSelecionados = Array.from(document.querySelectorAll('input[name="setor_proto"]:checked')).map(cb => cb.value);
         if (setoresSelecionados.length === 0) return alert("Selecione pelo menos um setor!");
 
         let hoje = new Date();
-        let proximoSabado = new Date();
-        proximoSabado.setDate(hoje.getDate() + (6 - hoje.getDay()));
-        let proximoDomingo = new Date(proximoSabado);
-        proximoDomingo.setDate(proximoSabado.getDate() + 1);
+        let proxSab = new Date(); proxSab.setDate(hoje.getDate() + (6 - hoje.getDay()));
+        let proxDom = new Date(proxSab); proxDom.setDate(proxSab.getDate() + 1);
+        const dSab = proxSab.toLocaleDateString('pt-BR');
+        const dDom = proxDom.toLocaleDateString('pt-BR');
 
-        const dataSab = proximoSabado.toLocaleDateString('pt-BR');
-        const dataDom = proximoDomingo.toLocaleDateString('pt-BR');
-
-        try {
-            doc.addImage('Logo sem Fundo.png', 'PNG', 15, 8, 180, 22); 
-        } catch (e) { console.error("Logo não encontrado."); }
-
-        // Cabeçalho com fonte mais forte (Bold)
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(14); 
+        try { doc.addImage('Logo sem Fundo.png', 'PNG', 15, 8, 180, 22); } catch (e) {}
+        doc.setFont("helvetica", "bold").setFontSize(14);
         doc.text("PROTOCOLO DE ENTREGA DE COBERTURAS", 105, 38, { align: "center" });
-        doc.setFontSize(11);
-        doc.text("Hospital Municipal do Guarapiranga", 105, 43, { align: "center" });
-        doc.setLineWidth(0.5); // Linha mais grossa
-        doc.line(15, 46, 195, 46);
+        doc.setFontSize(11).text("Hospital Municipal do Guarapiranga", 105, 43, { align: "center" });
+        doc.setLineWidth(0.5).line(15, 46, 195, 46);
 
         const rows = [];
         setoresSelecionados.forEach(s => {
-            rows.push([
-                { content: s, styles: { fontStyle: 'bold', fontSize: 10 } },
-                `Sábado: ${dataSab} - Recebido [  ]\nDomingo: ${dataDom} - Recebido [  ]`,
-                "", 
-                ""  
-            ]);
-            rows.push([
-                { content: "OBS: __________________________________________________________________________________________", 
-                  colSpan: 4, 
-                  styles: { halign: 'left', textColor: [0, 0, 0], fontStyle: 'bold', fontSize: 9, cellPadding: 2 } }
-            ]);
+            rows.push([{ content: s, styles: { fontStyle: 'bold', fontSize: 10 } }, `Sábado: ${dSab} - Recebido [  ]\nDomingo: ${dDom} - Recebido [  ]`, "", ""]);
+            rows.push([{ content: "OBS: __________________________________________________________________________________________", colSpan: 4, styles: { halign: 'left', fontStyle: 'bold', fontSize: 9, cellPadding: 2 } }]);
         });
 
         doc.autoTable({
-            startY: 50,
-            head: [['Setor', 'Datas de Referência / Recebido', 'Responsável', 'Assinatura e Carimbo']],
-            body: rows,
-            theme: 'grid',
-            headStyles: { 
-                fillColor: [240, 240, 240], 
-                textColor: [0, 0, 0], 
-                halign: 'center', 
-                lineWidth: 0.2, 
-                fontSize: 10,
-                fontStyle: 'bold' 
-            },
-            styles: { 
-                fontSize: 9, 
-                textColor: [0, 0, 0], // Preto puro para as letras ficarem fortes
-                cellPadding: 3, 
-                valign: 'middle', 
-                lineWidth: 0.2,
-                minCellHeight: 12 
-            },
-            columnStyles: {
-                0: { cellWidth: 35 },
-                1: { cellWidth: 65 },
-                2: { cellWidth: 35 },
-                3: { cellWidth: 45 }
-            }
+            startY: 50, head: [['Setor', 'Datas de Referência / Recebido', 'Responsável', 'Assinatura e Carimbo']],
+            body: rows, theme: 'grid', headStyles: { fillColor: [240, 240, 240], textColor: [0], halign: 'center', fontStyle: 'bold' },
+            styles: { fontSize: 9, textColor: [0], cellPadding: 3, valign: 'middle', lineWidth: 0.2, minCellHeight: 12 },
+            columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 65 }, 2: { cellWidth: 35 }, 3: { cellWidth: 45 } }
         });
+        doc.setFontSize(8).setTextColor(150).text(`Gerado em: ${new Date().toLocaleString('pt-BR')} | HMG Controle de Insumos`, 105, 290, { align: "center" });
+        doc.save(`Protocolo_HMG_${dSab.replace(/\//g, '-')}.pdf`);
+    }
 
-        const emissao = new Date().toLocaleString('pt-BR');
-        doc.setFontSize(8);
-        doc.setTextColor(150); // Mantive o rodapé um pouco mais suave para não distrair do conteúdo principal
-        doc.text(`Gerado em: ${emissao} | HMG Controle de Insumos`, 105, 290, { align: "center" });
+    // LOGICA ETIQUETAS
+    async function gerarPDF_Etiquetas() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const selecionados = Array.from(document.querySelectorAll('.setor-check-etiq:checked')).map(cb => cb.dataset.setor);
+        if (selecionados.length === 0) return alert("Selecione pelo menos um setor.");
 
-        doc.save(`Protocolo_HMG_${dataSab.replace(/\//g, '-')}.pdf`);
+        let xOrigem = 15; let yOrigem = 20;
+        const larguraCard = 85; const alturaCard = 50;
+
+        for (const setor of selecionados) {
+            const itens = Array.from(document.querySelectorAll(`.qtd-in-etiq[data-setor="${setor}"]`))
+                .map(i => ({ n: i.dataset.mat, q: i.value }))
+                .filter(i => i.q > 0);
+
+            if (itens.length > 0) {
+                if (yOrigem + alturaCard > 270) { doc.addPage(); yOrigem = 20; }
+                const dias = ["SÁBADO", "DOMINGO"];
+                dias.forEach((dia, idx) => {
+                    let posX = xOrigem + (idx * (larguraCard + 5));
+                    doc.setFillColor(80, 80, 80).rect(posX, yOrigem, larguraCard, 8, 'F');
+                    doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(255).text(setor.toUpperCase(), posX + (larguraCard / 2), yOrigem + 6, { align: "center" });
+                    doc.autoTable({
+                        startY: yOrigem + 8, margin: { left: posX }, tableWidth: larguraCard,
+                        head: [['Material', 'Quantidade']], body: itens.map(it => [it.n, it.q]),
+                        theme: 'grid', headStyles: { fillColor: [200, 200, 200], textColor: [0], fontSize: 9, halign: 'center' },
+                        styles: { fontSize: 9, cellPadding: 2, textColor: [0] },
+                        columnStyles: { 1: { halign: 'center', cellWidth: 25 } }
+                    });
+                    doc.setFontSize(9).setTextColor(100).setFont("helvetica", "bold").text(dia, posX + larguraCard - 2, doc.lastAutoTable.finalY + 5, { align: "right" });
+                    doc.setDrawColor(200).setLineDashPattern([1, 1], 0).rect(posX - 1, yOrigem - 1, larguraCard + 2, (doc.lastAutoTable.finalY - yOrigem) + 8).setLineDashPattern([], 0);
+                });
+                yOrigem = doc.lastAutoTable.finalY + 15;
+            }
+        }
+        doc.save(`Etiquetas_FDS_HMG.pdf`);
     }
 </script>
 
